@@ -69,7 +69,10 @@ if importlib.util.find_spec("orjson"):
             if indent is not None:
                 options |= orjson.OPT_INDENT_2
             result = orjson.dumps(obj, default=default, option=options)
-            fp.write(result)
+            try:
+                fp.write(result)
+            except TypeError:
+                fp.write(result.decode("utf-8"))
 
     json = _JsonModule()
 

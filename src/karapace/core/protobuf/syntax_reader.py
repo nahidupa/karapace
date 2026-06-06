@@ -126,6 +126,8 @@ class SyntaxReader:
             self.pos += 1
 
         self.expect(value >= 0, "expected a digit after \\x or \\X")
+        if radix == 8 and value > 255:
+            raise ValueError(f'Octal escape sequence out of range: {value:o}')
         return chr(value)
 
     def read_name(self) -> str:
@@ -256,7 +258,10 @@ class SyntaxReader:
                 if c == "\n":
                     self.newline()
                     break
-            result = self.data[start : self.pos - 1]
+            if self.pos == len(self.data) and self.data[self.pos - 1] != '\n':
+                result = self.data[start : self.pos]
+            else:
+                result = self.data[start : self.pos - 1]
         if not result:
             self.unexpected("unexpected '/'")
         return result
